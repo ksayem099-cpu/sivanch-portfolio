@@ -303,6 +303,7 @@ html.cf-on, html.cf-on * { cursor: none !important; }
 .btn.sm { padding: 9px 20px; font-size: 14px; background: var(--accent); color: #04110a; white-space: nowrap; }
 .btn.sm:hover { background: var(--accent-soft); }
 @media (hover: none) { .slot.live .overlay { opacity: 1; } }
+</style>
 
 <style>
 /* ===== Fixes: footer wordmark gap + mobile responsiveness (desktop design unchanged) ===== */
@@ -369,8 +370,146 @@ html.cf-on, html.cf-on * { cursor: none !important; }
   .stage { min-height: 420px; }
 }
 </style>
+<style>
+/* Silk shader: clipped to hero -> end of #contact. Footer stays plain site bg. */
+#shader-zone { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; z-index: -1; pointer-events: none; clip-path: inset(0); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 140px), transparent 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 140px), transparent 100%); }
+#shader-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+@media (max-width: 640px) { #shader-zone { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 80px), transparent 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 80px), transparent 100%); } }
+</style>
+<style>
+/* Mobile: hamburger replaces Book a Call, nav links open as a dropdown */
+.mb-burger { display: none; }
+@media (max-width: 760px) {
+  .menubar { position: relative; flex-wrap: nowrap; row-gap: 0; }
+  .mb-cta { display: none; }
+  .mb-burger { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: rgba(11,16,13,.75); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .2s; }
+  .mb-burger:hover, .mb-burger[aria-expanded="true"] { border-color: var(--accent); }
+  .mb-burger span { display: block; width: 18px; height: 2px; border-radius: 2px; background: #fff; transition: transform .25s, opacity .2s; }
+  .mb-burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .mb-burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .mb-burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .mb-links { position: absolute; top: calc(100% + 10px); right: 0; left: auto; order: 0; flex: none; width: min(240px, 100%); flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 8px; border: 1px solid var(--line); border-radius: 16px; background: rgba(11,16,13,.96); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 18px 50px rgba(0,0,0,.6); z-index: 60; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .2s, transform .2s, visibility 0s linear .2s; }
+  .mb-links.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .mb-links a { font-size: 16px; padding: 12px 14px; border-radius: 10px; }
+  .mb-links a:hover, .mb-links a:active { background: rgba(93,245,154,.08); }
+}
+</style>
 </head>
 <body>
+<div id="shader-zone" aria-hidden="true"><canvas id="shader-bg"></canvas></div>
+<script type="x-shader/x-fragment" id="shader-bg-frag">precision highp float;
+uniform vec2 u_res;
+uniform float u_time;
+uniform vec3 u_colors[4];
+float hash21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f*f*(3.0-2.0*f);
+  return mix(mix(hash21(i), hash21(i+vec2(1,0)), u.x), mix(hash21(i+vec2(0,1)), hash21(i+vec2(1,1)), u.x), u.y);
+}
+vec3 palette(float f){
+  f = clamp(f, 0.0, 1.0) * 3.0;
+  if (f < 1.0) return mix(u_colors[0], u_colors[1], f);
+  if (f < 2.0) return mix(u_colors[1], u_colors[2], f - 1.0);
+  return mix(u_colors[2], u_colors[3], f - 2.0);
+}
+vec3 shade(vec2 p, float t){
+  vec2 q = p * 0.9;
+  float s = t * 0.5;
+  vec2 c = vec2(0.25*sin(s*0.5), 0.2*cos(s*0.4));
+  vec2 d = q - c;
+  float a = 1.6 * exp(-dot(d,d)*1.2) * (1.0 + 0.4*sin(s*0.6));
+  float ca = cos(a), sa = sin(a);
+  q = c + vec2(d.x*ca - d.y*sa, d.x*sa + d.y*ca);
+  float k = 0.9 + 0.55*2.0;
+  vec2 w = vec2(
+    noise(q*0.9 + vec2(s*0.3, 3.1))*0.7 + noise(q*1.8 + vec2(7.0, -s*0.2))*0.3,
+    noise(q*0.9 + vec2(9.2, 1.3 - s*0.25))*0.7 + noise(q*1.8 + vec2(-4.0, s*0.2))*0.3);
+  q += (w - 0.5) * k;
+  float f = 0.5 + 0.5*sin(q.x*1.7 - q.y*1.2 + t*0.35 + (w.x - 0.5)*3.0);
+  f = clamp(0.5 + (f - 0.5)*0.85 + 0.05*(q.y - q.x), 0.0, 1.0);
+  f = pow(f, 1.35);
+  return palette(f);
+}
+void main(){
+  vec2 uv = gl_FragCoord.xy / u_res;
+  float m = mix(min(u_res.x, u_res.y), max(u_res.x, u_res.y), 0.35);
+  vec2 p = (gl_FragCoord.xy - 0.5*u_res) / m * 2.0;
+  vec3 col = shade(p, u_time);
+  float g = hash21(gl_FragCoord.xy + u_time) - 0.5;
+  col += g * 0.02;
+  col *= mix(0.72, 0.85, smoothstep(500.0, 900.0, u_res.x)); // dimmer on phones so text stays readable
+  gl_FragColor = vec4(col, 1.0);
+}
+</script>
+<script>(function(){
+  var zone = document.getElementById('shader-zone');
+  var canvas = document.getElementById('shader-bg');
+  if (!zone || !canvas) return;
+  var SPEED = 0.76;
+  var END_SELECTOR = '#contact'; // shader runs from top of page to bottom of this section
+  var gl = canvas.getContext('webgl', {antialias:false, alpha:false, powerPreference:'low-power'});
+  function fail(){ zone.style.display = 'none'; }
+  if (!gl) return fail();
+  function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){ console.warn(gl.getShaderInfoLog(s)); return null; } return s; }
+  var vs = sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
+  var fs = sh(gl.FRAGMENT_SHADER, document.getElementById('shader-bg-frag').textContent);
+  if (!vs || !fs) return fail();
+  var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return fail();
+  gl.useProgram(pr);
+  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var uRes = gl.getUniformLocation(pr, 'u_res'), uTime = gl.getUniformLocation(pr, 'u_time');
+  // black -> dark green -> mid green -> #9eef16
+  var cols = [0.0,0.0,0.0,  0.016,0.110,0.031,  0.200,0.440,0.050,  0.620,0.937,0.086];
+  gl.uniform3fv(gl.getUniformLocation(pr, 'u_colors'), new Float32Array(cols));
+
+  function resize(){
+    var small = window.innerWidth < 768;
+    var dpr = small ? Math.min(window.devicePixelRatio || 1, 1) * 0.75 : Math.min(window.devicePixelRatio || 1, 1.5);
+    var w = Math.max(1, Math.floor(window.innerWidth * dpr)), h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h); gl.uniform2f(uRes, w, h);
+  }
+  function setZone(){
+    var end = document.querySelector(END_SELECTOR);
+    if (!end) return;
+    var r = end.getBoundingClientRect();
+    zone.style.height = Math.max(window.innerHeight, Math.round(r.bottom + window.pageYOffset)) + 'px';
+  }
+  function inRange(){
+    var r = zone.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight;
+  }
+  var elapsed = 0, last = 0, raf = 0, running = false;
+  var small30 = window.matchMedia && window.matchMedia('(max-width: 767px), (pointer: coarse)').matches; // 30fps on touch devices
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function draw(){ gl.uniform1f(uTime, elapsed * SPEED); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  function frame(now){
+    raf = 0; if (!running) return;
+    if (small30 && now - last < 33) { raf = requestAnimationFrame(frame); return; }
+    if (inRange()){ elapsed += (now - last) / 1000; draw(); }
+    last = now; raf = requestAnimationFrame(frame);
+  }
+  function start(){ if (running || reduce) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+  function stop(){ running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  document.addEventListener('visibilitychange', function(){ document.hidden ? stop() : start(); });
+  var lastW = window.innerWidth, lastH = window.innerHeight;
+  window.addEventListener('resize', function(){
+    var w = window.innerWidth, h = window.innerHeight;
+    // phones fire resize when the URL bar shows/hides: ignore small height-only changes
+    if (w === lastW && Math.abs(h - lastH) < 160) { setZone(); return; }
+    lastW = w; lastH = h; resize(); setZone(); draw();
+  });
+  window.addEventListener('orientationchange', function(){ setTimeout(function(){ lastW = innerWidth; lastH = innerHeight; resize(); setZone(); draw(); }, 250); });
+  window.addEventListener('load', function(){ setZone(); });
+  if (window.ResizeObserver) new ResizeObserver(setZone).observe(document.body);
+  canvas.addEventListener('webglcontextlost', function(e){ e.preventDefault(); stop(); });
+  canvas.addEventListener('webglcontextrestored', function(){ location.reload(); });
+  resize(); setZone(); elapsed = 8; draw(); start();
+})();</script>
 <div class="glow" id="glow" aria-hidden="true"></div>
 
 <header>
@@ -378,13 +517,14 @@ html.cf-on, html.cf-on * { cursor: none !important; }
     <a class="mb-brand" href="index.html" aria-label="ZinkLab home">
       <img class="mb-logo" alt="ZinkLab logo" src="images/logo.png">
     </a>
-    <nav class="mb-links" aria-label="Primary navigation">
+    <nav class="mb-links" id="mbLinks" aria-label="Primary navigation">
       <a href="work.html" target="_blank" rel="noopener">Work</a>
       <a href="services.html" target="_blank" rel="noopener">Services</a>
       <a href="pricing.html" target="_blank" rel="noopener">Pricing</a>
       <a href="founder-story.html" target="_blank" rel="noopener">Founder Story</a>
     </nav>
     <a class="mb-cta" href="index.html#contact" target="_blank" rel="noopener">Book a Call</a>
+    <button class="mb-burger" id="mbBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mbLinks"><span></span><span></span><span></span></button>
   </div>
   <div class="wrap">
     <section class="stage" id="stage" aria-label="ZinkLab">
@@ -401,7 +541,7 @@ html.cf-on, html.cf-on * { cursor: none !important; }
     </section>
     <nav class="hero-nav" aria-label="Primary">
       <a class="btn" href="#demo-websites">Demo Projects</a>
-      <a class="btn" href="#contact">Get a Quote</a>
+      <a class="btn" href="#contact"> Contact Us</a>
     </nav>
   </div>
 </header>
@@ -496,8 +636,8 @@ html.cf-on, html.cf-on * { cursor: none !important; }
 <style>
   #contact { scroll-margin-top: 24px; padding: 72px 16px 24px; }
   .zl-contact-card {
-    width: 100%; max-width: 1050px; margin: 0 auto; display: flex; flex-wrap: wrap;
-    background: #141414; border: 1px solid #262626; border-radius: 24px; overflow: hidden;
+    width: 100%; max-width: 1350px; margin: 0 auto; display: flex; flex-wrap: wrap;
+    background: #000000; border: 1px solid #000000; border-radius: 20px; overflow: hidden;
     box-shadow: 0 20px 50px rgba(0,0,0,.6);
   }
   .zl-contact-video { position: relative; flex: 1 1 420px; min-height: 480px; display: flex; flex-direction: column; justify-content: space-between; padding: 40px; overflow: hidden; }
@@ -511,7 +651,7 @@ html.cf-on, html.cf-on * { cursor: none !important; }
   .zl-contact-info { display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: #e5e5e5; }
   .zl-contact-form-side { flex: 1 1 500px; padding: 45px 40px; background: #141414; }
   .zl-contact-field { width: 100%; margin-bottom: 18px; }
-  .zl-contact-field input, .zl-contact-field textarea { width: 100%; background: #1f1f1f; border: 1px solid #333; border-radius: 12px; padding: 15px 18px; color: #fff; font: 400 15px var(--font-display); outline: none; }
+  .zl-contact-field input, .zl-contact-field textarea { width: 100%; background: #000000; border: 1px solid #333; border-radius: 12px; padding: 15px 18px; color: #fff; font: 400 15px var(--font-display); outline: none; }
   .zl-contact-field input:focus, .zl-contact-field textarea:focus { border-color: #9eef16; }
   .zl-contact-field textarea { min-height: 110px; resize: vertical; }
   .zl-contact-label { display: block; margin-bottom: 10px; color: #e5e5e5; font-size: 14px; font-weight: 600; }
@@ -528,7 +668,7 @@ html.cf-on, html.cf-on * { cursor: none !important; }
   @media (max-width: 600px) { #contact { padding-inline: 0; } .zl-contact-video { min-height: 380px; padding: 28px 22px; } .zl-contact-form-side { padding: 28px 22px; } .zl-contact-video h2 { font-size: 26px; } .zl-contact-actions { flex-direction: column; } }
 .zl-contact-select{
   width:100%;
-  background:#1f1f1f;
+  background:#000000;
   border:1px solid #333;
   border-radius:12px;
   padding:15px 18px;
@@ -545,6 +685,45 @@ html.cf-on, html.cf-on * { cursor: none !important; }
 .zl-contact-select option{
   background:#141414;
   color:#fff;
+}
+
+.pills-label {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: block;
+  color: #e5e5e5;
+}
+
+.pills-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.pill-btn {
+  background: transparent;
+  border: 1px solid #383838;
+  color: #ccc;
+  padding: 8px 16px;
+  border-radius: 50px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pill-btn:hover,
+.pill-btn.active {
+  background: rgba(158, 239, 22, 0.15);
+  border-color: #9eef16;
+  color: #9eef16;
+}
+
+.pills-container .pill-btn.active {
+  background: rgba(158, 239, 22, 0.15) !important;
+  border-color: #9eef16 !important;
+  color: #9eef16 !important;
 }
 </style>
 
@@ -569,7 +748,7 @@ html.cf-on, html.cf-on * { cursor: none !important; }
     </div>
 
     <div class="zl-contact-form-side">
-      <form action="mailto:zinklabofficial@gmail.com" method="post" enctype="text/plain">
+      <form id="contactForm">
 
   <div class="zl-contact-field">
     <label class="zl-contact-label">Name *</label>
@@ -594,6 +773,27 @@ html.cf-on, html.cf-on * { cursor: none !important; }
       <option>Video Editing / Clipping</option>
       <option>Other</option>
     </select>
+  </div> 
+  
+<span class="pills-label">Who are you?</span>
+<div class="pills-container" id="servicePills">
+  <button type="button" class="pill-btn">Company</button>
+  <button type="button" class="pill-btn">E-commerce Business</button>
+  <button type="button" class="pill-btn">Small Business</button>
+  <button type="button" class="pill-btn">Local Business</button>
+  <button type="button" class="pill-btn">Individual</button>
+  <input type="hidden" name="selected_service" id="selectedServiceInput" value="">
+  <button type="button" class="pill-btn">Other</button>
+</div>
+
+  <div class="zl-contact-field" id="who-are-you-other" hidden>
+    <label class="zl-contact-label" for="who-are-you-other-input">Tell us who you are</label>
+    <input type="text" id="who-are-you-other-input" name="who_are_you_other" placeholder="Describe who you are">
+  </div>
+
+  <div class="zl-contact-field">
+    <label class="zl-contact-label">Your Budget *</label>
+    <input type="text" name="budget" placeholder="Enter your budget" required>
   </div>
 
   <div class="zl-contact-field">
@@ -604,7 +804,7 @@ html.cf-on, html.cf-on * { cursor: none !important; }
   </div>
 
   <div class="zl-contact-actions">
-    <button type="submit" class="zl-contact-submit">
+    <button type="submit" id="submitBtn" class="zl-contact-submit">
       Get Free Quote
     </button>
 
@@ -616,16 +816,110 @@ html.cf-on, html.cf-on * { cursor: none !important; }
     </a>
   </div>
 
+  <div id="formStatus" style="margin-top: 14px; font-size: 14px; font-weight: 500; text-align: center; display: none;"></div>
+
 </form>
     </div>
   </div>
 </section>
 <script>
-document.querySelectorAll('.zl-contact-pill').forEach(function (pill) {
-  pill.addEventListener('click', function () { pill.classList.toggle('active'); });
+document.addEventListener("DOMContentLoaded", function () {
+  // ===== এই ৩টি জায়গায় আপনার নিজের লিংক বসান =====
+  const FORMSPREE_URL = "https://formspree.io/f/xljnrjeq";
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTd6om1WGTJHVo0A3c7hUH1Ozb6a8OA9JnJCT4F3ga9-Db_FLj1UflD_6FQLwZXbw/exec";
+  const THANK_YOU_URL = "thank-you.html";
+  // ===================================================
+
+  // ১. Who are you বাটন হ্যান্ডলিং
+  const container = document.querySelector(".pills-container");
+  const otherBox = document.getElementById("who-are-you-other");
+  const selectedInput = document.getElementById("selectedServiceInput");
+
+  if (container) {
+    const buttons = container.querySelectorAll(".pill-btn");
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", function () {
+        const wasActive = this.classList.contains("active");
+
+        buttons.forEach((b) => b.classList.remove("active"));
+
+        if (!wasActive) {
+          this.classList.add("active");
+          if (selectedInput) {
+            selectedInput.value = this.textContent.trim();
+          }
+        } else {
+          if (selectedInput) {
+            selectedInput.value = "";
+          }
+        }
+
+        const isOtherActive =
+          this.classList.contains("active") &&
+          this.textContent.trim().toLowerCase() === "other";
+
+        if (otherBox) {
+          otherBox.hidden = !isOtherActive;
+        }
+      });
+    });
+  }
+
+  // ২. ফর্ম সাবমিট (Formspree + Google Sheet + Success Message + 3s Redirect)
+  const form = document.getElementById("contactForm");
+  const submitBtn = document.getElementById("submitBtn");
+  const formStatus = document.getElementById("formStatus");
+
+  if (form) {
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+      formStatus.style.display = "none";
+
+      const formData = new FormData(form);
+      const sheetParams = new URLSearchParams(formData);
+
+      try {
+        const formspreeReq = fetch(FORMSPREE_URL, {
+          method: "POST",
+          body: formData,
+          headers: { Accept: "application/json" }
+        });
+
+        const sheetReq = fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: sheetParams
+        });
+
+        const [formspreeRes] = await Promise.all([formspreeReq, sheetReq]);
+
+        if (formspreeRes.ok) {
+          formStatus.style.color = "#9eef16";
+          formStatus.textContent = "Success! Thank you for reaching out. Redirecting...";
+          formStatus.style.display = "block";
+          form.reset();
+
+          setTimeout(function () {
+            window.location.href = THANK_YOU_URL;
+          }, 3000);
+        } else {
+          throw new Error("Formspree error");
+        }
+      } catch (err) {
+        formStatus.style.color = "#ff6b6b";
+        formStatus.textContent = "Something went wrong. Please try again.";
+        formStatus.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Get Free Quote";
+      }
+    });
+  }
 });
 </script>
-
 
 <!--Footer-->
 <footer class="footer" id="footer">
@@ -1078,6 +1372,18 @@ document.querySelectorAll('.zl-contact-pill').forEach(function (pill) {
     var r = img.getBoundingClientRect();
     img.style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + '% ' + ((e.clientY - r.top) / r.height * 100) + '%';
   });
+})();
+</script>
+<script>
+(function(){
+  var b = document.getElementById('mbBurger'), m = document.getElementById('mbLinks');
+  if (!b || !m) return;
+  function set(open){ m.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); }
+  b.addEventListener('click', function(e){ e.stopPropagation(); set(!m.classList.contains('open')); });
+  m.addEventListener('click', function(e){ if (e.target.closest('a')) set(false); });
+  document.addEventListener('click', function(e){ if (!m.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') set(false); });
+  window.addEventListener('resize', function(){ if (window.innerWidth > 760) set(false); });
 })();
 </script>
 </body>
