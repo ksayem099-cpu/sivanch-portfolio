@@ -180,6 +180,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .f-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.4fr; gap: 32px; }
 .f-grid > * { min-width: 0; }
 .f-brand { color: var(--fg); margin: 0 0 8px; }
+.f-logo { width: 190px; height: auto; }
 .f-sub { color: var(--dim); margin: 0; }
 .f-label { color: var(--dim); margin: 0 0 8px; }
 .f-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -926,7 +927,8 @@ document.addEventListener("DOMContentLoaded", function () {
   <div class="wrap">
     <div class="f-grid">
       <div>
-        <p class="f-brand">ZinkLab</p>
+        <img class="f-logo" src="images/footer-logo.png" alt="ZinkLab footerlogo">
+        <p class="f-brand"></p>
         <p class="f-sub">©2026</p>
       </div>
       <div>
@@ -954,12 +956,18 @@ document.addEventListener("DOMContentLoaded", function () {
         <ul class="f-list">
           <li><span class="copyable" title="Click to copy">zinklabofficial@gmail.com</span></li>
           <li><span class="copyable" title="Click to copy">+8801754755963</span></li>
-        </ul>
+        </ul><br>
+        <p style="color: #ffffff;"><b>Follow Us</b></p>
+        <div class="f-social">
+          <a href="https://www.facebook.com/zinklabofficial" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="https://www.instagram.com/zinklabofficial/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8a4 4 0 0 1 3.37 3.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+          <a href="https://www.linkedin.com/company/zinklabofficial/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.36V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.45v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.23 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.21 0 22.23 0Z"/></svg></a>
+        </div>
       </div>
     </div>
     <div class="f-bar"><a href="#top-of-page" id="toTop">Back to top ↑</a></div>
   </div>
-  
+<!-- Newsletter -->
   <section class="wrap reach" aria-label="Newsletter">
   <div class="reach-one">
     <div  id="newsletter">
@@ -1223,7 +1231,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <script>
 (function () {
-  var ENDPOINT = 'https://formsubmit.co/ajax/zinklabofficial@gmail.com';
+  var ENDPOINT = 'https://formspree.io/f/mjyrbdjg';
+  // Deploy the supplied Apps Script as a web app, then replace this with its /exec URL.
+  var SHEETS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwVOEERnCckLdBr75epUVErZGn1K0zZbxOphqt4_LsrmUkA-oi39HSV8PX3AjiqXX64/exec';
   function send(form, payload, btn, status, okMsg, onOk) {
     var orig = btn.textContent;
     btn.disabled = true; btn.textContent = 'Sending...';
@@ -1236,6 +1246,13 @@ document.addEventListener("DOMContentLoaded", function () {
       .then(function (res) {
         if (res.ok && String(res.j.success) !== 'false') {
           status.className = 'status ok'; status.textContent = okMsg;
+          if (SHEETS_ENDPOINT.indexOf('https://script.google.com/macros/s/AKfycbwVOEERnCckLdBr75epUVErZGn1K0zZbxOphqt4_LsrmUkA-oi39HSV8PX3AjiqXX64/exec') === 0) {
+            var sheetData = new URLSearchParams();
+            sheetData.append('email', String(payload.email || ''));
+            fetch(SHEETS_ENDPOINT, { method: 'POST', mode: 'no-cors', body: sheetData }).catch(function () {});
+          } else {
+            status.textContent += ' Google Sheets needs the deployed Apps Script URL.';
+          }
           form.reset(); if (onOk) onOk();
         } else { throw new Error('fail'); }
       })
