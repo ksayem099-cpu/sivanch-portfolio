@@ -165,7 +165,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .grid.posters { align-items: start; }
 .posters .slot.poster.fit { padding: 0; }
 .posters .slot.poster.fit img { object-fit: cover; border-radius: 0; }
-.pv-btn { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 10px); opacity: 0; display: inline-flex; align-items: center; gap: 7px; border: 0; cursor: pointer; padding: 8px 16px; border-radius: 999px; background: var(--accent); color: #04120a; font: 600 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; transition: opacity .25s, transform .25s; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.pv-btn { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 10px); opacity: 0; display: inline-flex; align-items: center; gap: 7px; border: 0; cursor: pointer; padding: 8px 16px; border-radius: 999px; background: #9eef16; color: #000000; font: 600 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; transition: opacity .25s, transform .25s; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
 .posters .slot.poster:hover .pv-btn, .posters .slot.poster:focus-visible .pv-btn { opacity: 1; transform: translate(-50%, 0); }
 @media (hover: none) { .pv-btn { opacity: 1; transform: translate(-50%, 0); } }
 .lb { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(2,4,3,.82); backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
@@ -191,6 +191,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .f-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .f-list a, .f-list span { color: var(--link); text-decoration: none; overflow-wrap: anywhere; }
 .f-list a:hover, .copyable:hover { color: var(--accent); }
+.f-social { display: flex; align-items: center; gap: 14px; }
+.f-social a { color: #ffffff; text-decoration: none; transition: color 0.2s; }
+.f-social a:hover { color: #9eef16; }
 .copyable { cursor: pointer; user-select: all; }
 .f-bar { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; color: var(--link); }
 .f-bar a { text-decoration: none; }
@@ -306,8 +309,8 @@ html.cf-on, html.cf-on * { cursor: none !important; }
 .slot.live .overlay { position: absolute; inset: 0; border-radius: 9px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 18px; opacity: 0; transition: opacity .3s; background: linear-gradient(to top, rgba(5, 7, 6, 0.9), rgba(5, 7, 6, 0.05) 65%); }
 .slot.live:hover .overlay, .slot.live:focus-within .overlay { opacity: 1; }
 .slot.live .overlay span { color: var(--fg); padding: 0; text-align: left; }
-.btn.sm { padding: 9px 20px; font-size: 14px; background: var(--accent); color: #04110a; white-space: nowrap; }
-.btn.sm:hover { background: var(--accent-soft); }
+.btn.sm { padding: 9px 20px; font-size: 14px; background: #9eef16; color: #000000; white-space: nowrap; border-color: #9eef16; }
+.btn.sm:hover { background: #9eef16; color: #000000; border-color: #9eef16; }
 @media (hover: none) { .slot.live .overlay { opacity: 1; } }
 </style>
 
