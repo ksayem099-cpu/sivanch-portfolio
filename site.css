@@ -335,3 +335,44 @@ html.cf-on, html.cf-on * { cursor: none !important; }
 .cf .cf-ring { width: 28px; height: 28px; border: 1.5px solid var(--accent); transition: opacity .2s, width .3s, height .3s, margin .3s, background .3s; margin: -14px 0 0 -14px; }
 .cf .cf-ring.hov { width: 44px; height: 44px; margin: -22px 0 0 -22px; background: rgba(93, 245, 154, 0.12); }
 .cf .cf-dot { margin: -4px 0 0 -4px; }
+
+/* ===== Legal pages (privacy / terms) — scoped to <html class="ws"> ===== */
+html.ws .lg-hero { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+html.ws .lg-updated { margin: 22px 0 0; font: 500 12px var(--font-mono); letter-spacing: .08em; color: var(--muted); }
+html.ws .lg-updated span { display: inline-block; margin-right: 8px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--accent); text-transform: uppercase; font-size: 11px; }
+html.ws .lg-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); padding-bottom: clamp(56px, 8vw, 100px); align-items: start; }
+html.ws .lg-toc { position: sticky; top: 28px; padding: 18px 16px; border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb, var(--bg2) 70%, transparent); }
+html.ws .lg-toc-t { margin: 0 0 10px; padding: 0 8px; font: 500 11px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+html.ws .lg-toc ol { list-style: none; margin: 0; padding: 0; }
+html.ws .lg-toc a { display: flex; gap: 10px; align-items: baseline; padding: 7px 8px; border-radius: 9px; text-decoration: none; color: var(--link); font-size: 13.5px; line-height: 1.35; transition: background .2s, color .2s; }
+html.ws .lg-toc a span { font: 500 11px var(--font-mono); color: var(--dim); }
+html.ws .lg-toc a:hover, html.ws .lg-toc a.on { background: rgba(93,245,154,.10); color: var(--accent); }
+html.ws .lg-toc a.on span { color: var(--accent); }
+html.ws .lg-sec { padding: 0 0 clamp(26px, 3.4vw, 40px); margin: 0 0 clamp(26px, 3.4vw, 40px); border-bottom: 1px solid var(--line); scroll-margin-top: 28px; }
+html.ws .lg-sec:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+html.ws .lg-sec h2 { margin: 0 0 16px; display: flex; align-items: baseline; gap: 14px; font-size: clamp(1.35rem, 2.6vw, 1.8rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+html.ws .lg-n { font: 500 13px var(--font-mono); letter-spacing: .06em; color: var(--accent); }
+html.ws .lg-sec p { margin: 0 0 14px; max-width: 68ch; color: var(--muted); font-size: 16px; line-height: 1.75; }
+html.ws .lg-sec p strong { color: var(--fg); font-weight: 600; }
+html.ws .lg-sec ul { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; max-width: 68ch; }
+html.ws .lg-sec ul li { position: relative; padding-left: 22px; color: var(--fg); font-size: 15.5px; line-height: 1.6; }
+html.ws .lg-sec ul li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+html.ws .lg-contact { margin-top: 18px; max-width: 460px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb, var(--bg2) 70%, transparent); }
+html.ws .lg-contact .lg-name { margin: 0 0 12px; color: var(--fg); font-weight: 700; font-size: 18px; }
+html.ws .lg-contact ul { margin: 0; gap: 10px; max-width: none; }
+html.ws .lg-contact ul li { display: flex; gap: 14px; padding-left: 0; font-size: 15px; }
+html.ws .lg-contact ul li::before { display: none; }
+html.ws .lg-contact li span { flex: 0 0 52px; font: 500 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); padding-top: 3px; }
+html.ws .lg-contact a { color: var(--fg); text-decoration: none; overflow-wrap: anywhere; }
+html.ws .lg-contact a:hover { color: var(--accent); }
+html.ws .f-legal { display: inline-flex; gap: 18px; flex-wrap: wrap; }
+html.ws .f-legal a[aria-current="page"] { color: var(--accent); }
+@media (max-width: 899px) {
+  html.ws .lg-layout { grid-template-columns: 1fr; gap: 28px; }
+  html.ws .lg-toc { position: static; }
+  html.ws .lg-toc ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  html.ws .lg-toc ol { grid-template-columns: 1fr; }
+  html.ws .lg-contact ul li { flex-direction: column; gap: 2px; }
+}
