@@ -64,6 +64,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 /* Centered "see all" links between sections */
 .see-all { display: flex; justify-content: center; padding-top: 44px; }
 .see-all .btn { padding: 14px 34px; font-size: 15px; }
+.see-all a[href="websites.html"] { background: #9eef16; border-color: #9eef16; color: #000; }
+.see-all a[href="websites.html"]:hover { background: transparent; color: #9eef16; }
+.see-all a[href="posters.html"] { background: #9eef16; border-color: #9eef16; color: #000; }
+.see-all a[href="posters.html"]:hover { background: transparent; color: #9eef16; }
 
 @media (max-width: 760px) {
   .menubar { flex-wrap: wrap; row-gap: 14px; }
@@ -520,10 +524,10 @@ void main(){
       <img class="mb-logo" alt="ZinkLab logo" src="images/logo.png">
     </a>
     <nav class="mb-links" id="mbLinks" aria-label="Primary navigation">
-      <a href="work.html" target="_top" rel="noopener">Work</a>
+      <a href="work.html" target="_top" rel="noopener"><!--Work --></a>
       <a href="pricing.html" target="_top" rel="noopener">Pricing</a>
-      <a href="founder-story.html" target="_blank" rel="noopener">Founder Story</a>
-      <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>
+      <a href="founder-story.html" target="_top" rel="noopener">Founder Story</a>
+      <a href="privacy.html" target="_top" rel="noopener">Privacy Policy</a>
     </nav>
     <a class="mb-cta" href="index.html#contact" target="_blank" rel="noopener">Book a Call</a>
     <button class="mb-burger" id="mbBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mbLinks"><span></span><span></span><span></span></button>
